@@ -14,6 +14,7 @@
   const midi = n => 440 * Math.pow(2, (n - 69) / 12);
 
   function unlock() {
+    preload();
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     if (!ctx) {
@@ -136,7 +137,14 @@
     }
     return cache[file];
   }
-  Object.values(SAMPLES).forEach(steps => steps.forEach(([file]) => sample(file)));
+  // Download the samples on the first tap or key press (when audio unlocks anyway), not on page load.
+  // They are most of the page's weight, and phones would keep showing the page as still loading.
+  let preloaded = false;
+  function preload() {
+    if (preloaded) return;
+    preloaded = true;
+    Object.values(SAMPLES).forEach(steps => steps.forEach(([file]) => sample(file)));
+  }
 
   function play(name) {
     if (!isUnlocked() || muted) return;

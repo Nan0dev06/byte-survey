@@ -4,7 +4,7 @@ Feedback survey for the Binary Brains workshop "How to Think Like a Computer" (1
 
 - `index.html` is the survey page, served by GitHub Pages.
 - `byte/byte-mascot.js` is Byte from [binary-brains-leaderboard](https://github.com/nan0dev06/binary-brains-leaderboard/tree/main/byte), with one added reaction, `grumpy`, made only from parts Byte already has (angry eyes, frown, rain cloud).
-- `js/sound.js` and `assets/sounds/` are the arcade sound effects, copied unchanged from the leaderboard. The sounds are CC0 by Juhani Junkala (see `assets/sounds/LICENSE.txt`). The speaker button mutes them.
+- `js/sound.js` and `assets/sounds/` are the arcade sound effects from the leaderboard. One change here: the sounds download on the first tap instead of on page load, so the page finishes loading fast on phones. The sounds are CC0 by Juhani Junkala (see `assets/sounds/LICENSE.txt`). The speaker button mutes them.
 - `apps-script/Code.gs` is the Google Apps Script web app that adds each answer as a row in the results spreadsheet.
 
 ## Questions
