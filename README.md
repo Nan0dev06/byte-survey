@@ -4,11 +4,25 @@ Feedback survey for the Binary Brains workshop "How to Think Like a Computer" (1
 
 - `index.html` is the survey page, served by GitHub Pages.
 - `byte/byte-mascot.js` is Byte, copied unchanged from [binary-brains-leaderboard](https://github.com/nan0dev06/binary-brains-leaderboard/tree/main/byte).
+- `js/sound.js` and `assets/sounds/` are the arcade sound effects, copied unchanged from the leaderboard. The sounds are CC0 by Juhani Junkala (see `assets/sounds/LICENSE.txt`). The speaker button mutes them.
 - `apps-script/Code.gs` is the Google Apps Script web app that adds each answer as a row in the results spreadsheet.
+
+## Questions
+
+Every rating is five circles labelled Very bad, Bad, Neutral, Good, Very good, saved as 1 to 5.
+
+1. Overall, how was the workshop?
+2. How well did you understand the workshop?
+3. How much did you understand each topic? (Sorts, Time complexity, Finding bugs, Divide and conquer)
+4. How easy was it to follow along? Answers 1 to 3 also ask which parts were hard.
+5. How good a job did Binary Brains do bringing this workshop to USAL?
+6. Be honest: how good is Binary Brains as a club?
+7. Anything else about the workshop? (optional text)
+8. What would you suggest Binary Brains improve? (optional text)
 
 ## How answers are saved
 
-The page sends each finished survey to the Apps Script web app (`ENDPOINT` in `index.html`). The script checks the answers and appends one row to the **Responses** tab of the results sheet. The **Summary** tab shows the averages and Yes shares.
+The page sends each finished survey to the Apps Script web app (`ENDPOINT` in `index.html`). The script checks the answers and appends one row to the **Responses** tab of the results sheet. The **Summary** tab shows the average for each rating and how many students found each part hard.
 
 Until `ENDPOINT` is set, the page runs as a preview and saves nothing.
 
