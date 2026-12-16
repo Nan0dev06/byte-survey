@@ -14,7 +14,7 @@
   const midi = n => 440 * Math.pow(2, (n - 69) / 12);
 
   function unlock() {
-    preload();
+    loadAll();
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     if (!ctx) {
@@ -29,7 +29,8 @@
       unlockListeners.forEach(fn => fn());
     });
   }
-  ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, unlock, { passive: true }));
+  // iPhones only count some events as a tap that may start audio, so listen for those as well.
+  ['pointerdown', 'touchend', 'click', 'keydown'].forEach(ev => addEventListener(ev, unlock, { passive: true }));
 
   // One note with a fast attack and exponential decay; optional pitch slide.
   function tone(type, freq, at, dur, vol = 0.5, slideTo) {
@@ -128,37 +129,45 @@
   };
   const VOLUME = { click: 0.5 };
 
-  // <audio> elements (not fetch) so the files also load when index.html is opened by double-click.
-  const cache = {};
-  function sample(file) {
-    if (!cache[file]) {
-      cache[file] = new Audio(`assets/sounds/${file}.wav`);
-      cache[file].preload = 'auto';
-    }
-    return cache[file];
+  // Samples play through Web Audio: each file is decoded into memory once, so a sound starts the
+  // moment it is asked for. (A fresh <audio> element per sound starts noticeably late on phones.)
+  // The files download in the background just after the page has loaded, so they never hold up the
+  // page, and are decoded before the first tap. Until a file is ready, its event plays the synth version.
+  const buffers = {};  // file -> decoded AudioBuffer
+  let decoder = null, loading = false;
+  function decode(data) {
+    const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    if (!decoder) decoder = ctx || (OAC && new OAC(1, 1, 44100));
+    return new Promise((ok, fail) => decoder ? decoder.decodeAudioData(data, ok, fail) : fail());
   }
-  // Download the samples on the first tap or key press (when audio unlocks anyway), not on page load.
-  // They are most of the page's weight, and phones would keep showing the page as still loading.
-  let preloaded = false;
-  function preload() {
-    if (preloaded) return;
-    preloaded = true;
-    Object.values(SAMPLES).forEach(steps => steps.forEach(([file]) => sample(file)));
+  function loadAll() {
+    if (loading) return;
+    loading = true;
+    const files = new Set(Object.values(SAMPLES).flat().map(([file]) => file));
+    files.forEach(file => fetch(`assets/sounds/${file}.wav`)
+      .then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+      .then(decode)
+      .then(buf => { buffers[file] = buf; })
+      .catch(() => {}));  // that event keeps using the synth version
   }
+  if (document.readyState === 'complete') setTimeout(loadAll, 0);
+  else addEventListener('load', () => setTimeout(loadAll, 0), { once: true });
 
   function play(name) {
     if (!isUnlocked() || muted) return;
-    let failed = false;
-    SAMPLES[name].forEach(([file, delay]) => setTimeout(() => {
-      if (failed) return;
-      const a = sample(file).cloneNode(); // clone so rapid repeats overlap instead of cutting off
-      a.volume = VOLUME[name] || 0.85;
-      a.play().catch(() => {
-        if (failed) return;
-        failed = true;
-        SYNTH[name]();
-      });
-    }, delay * 1000));
+    const parts = SAMPLES[name];
+    if (!parts.every(([file]) => buffers[file])) { SYNTH[name](); return; }
+    const t = ctx.currentTime, gain = ctx.createGain();
+    let left = parts.length;
+    gain.gain.value = VOLUME[name] || 0.85;
+    gain.connect(ctx.destination);
+    parts.forEach(([file, delay]) => {
+      const src = ctx.createBufferSource();
+      src.buffer = buffers[file];
+      src.connect(gain);
+      src.onended = () => { if (--left === 0) gain.disconnect(); };
+      src.start(t + delay);
+    });
   }
 
   const SFX = {};
