@@ -3,13 +3,13 @@
 Feedback survey for the Binary Brains workshop "How to Think Like a Computer" (16 December 2026), hosted by Byte, the club mascot.
 
 - `index.html` is the survey page, served by GitHub Pages.
-- `byte/byte-mascot.js` is Byte, copied unchanged from [binary-brains-leaderboard](https://github.com/nan0dev06/binary-brains-leaderboard/tree/main/byte).
+- `byte/byte-mascot.js` is Byte from [binary-brains-leaderboard](https://github.com/nan0dev06/binary-brains-leaderboard/tree/main/byte), with one added reaction, `grumpy`, made only from parts Byte already has (angry eyes, frown, rain cloud).
 - `js/sound.js` and `assets/sounds/` are the arcade sound effects, copied unchanged from the leaderboard. The sounds are CC0 by Juhani Junkala (see `assets/sounds/LICENSE.txt`). The speaker button mutes them.
 - `apps-script/Code.gs` is the Google Apps Script web app that adds each answer as a row in the results spreadsheet.
 
 ## Questions
 
-Every rating is five circles labelled Very bad, Bad, Neutral, Good, Very good, saved as 1 to 5.
+Every rating is five circles labelled, left to right, Very good, Good, Neutral, Bad, Very bad. They are saved as 5 down to 1, so higher is better. Picking Very bad makes Byte grumpy.
 
 1. Overall, how was the workshop?
 2. How well did you understand the workshop?
